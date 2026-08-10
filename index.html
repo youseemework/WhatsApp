@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhatsApp Portfolio</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Helvetica Neue, Helvetica, Arial, sans-serif;
+            background-color: #d1d7db;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .chat-container {
+            width: 100%;
+            max-width: 400px;
+            height: 100vh;
+            max-height: 700px;
+            display: flex;
+            flex-direction: column;
+            background-color: #efeae2;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            position: relative;
+        }
+        @media (min-width: 500px) {
+            .chat-container {
+                height: 90vh;
+                border-radius: 12px;
+                overflow: hidden;
+            }
+        }
+        .chat-header {
+            padding: 10px 15px;
+            background-color: #075e54;
+            color: white;
+            display: flex;
+            align-items: center;
+            z-index: 10;
+        }
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            margin-right: 15px;
+            object-fit: cover;
+        }
+        .chat-header-info {
+            display: flex;
+            flex-direction: column;
+        }
+        .chat-header-info h3 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        .chat-header-info span {
+            font-size: 12px;
+            color: #d1e7dd;
+            margin-top: 2px;
+            transition: color 0.3s;
+        }
+        .chat-header-info span.typing-status {
+            color: #ffd700;
+            font-style: italic;
+        }
+        .chat-box {
+            flex-grow: 1;
+            padding: 20px 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            background-image: url('https://user-images.githubusercontent.com/15075759/28719144-86dc0f70-73b1-11e7-911d-60d70fcded21.png');
+            background-size: contain;
+        }
+        .message {
+            padding: 6px 10px;
+            border-radius: 7px;
+            max-width: 80%;
+            position: relative;
+            font-size: 14.5px;
+            line-height: 1.4;
+            color: #111b21;
+            box-shadow: 0 1px 1px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+        }
+        .bot-message {
+            background-color: #ffffff;
+            align-self: flex-start;
+            border-top-left-radius: 0;
+        }
+        .user-message {
+            background-color: #dcf8c6;
+            align-self: flex-end;
+            border-top-right-radius: 0;
+        }
+        .msg-text {
+            margin-bottom: 4px;
+        }
+        .timestamp {
+            font-size: 11px;
+            color: #667781;
+            align-self: flex-end;
+            margin-left: 15px;
+            margin-bottom: -4px;
+        }
+        .chat-input {
+            display: flex;
+            padding: 10px;
+            background-color: #f0f2f5;
+            align-items: center;
+        }
+        #user-input {
+            flex-grow: 1;
+            padding: 12px 15px;
+            border: none;
+            border-radius: 24px;
+            background-color: #ffffff;
+            font-size: 15px;
+            outline: none;
+        }
+        #send-btn {
+            background-color: #00a884;
+            color: white;
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            margin-left: 10px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+        }
+        #send-btn:hover {
+            background-color: #008f6f;
+        }
+        .bot-message ul {
+            padding-left: 20px;
+            margin: 5px 0;
+        }
+        .bot-message a {
+            color: #027eb5;
+            text-decoration: none;
+        }
+        .bot-message a:hover {
+            text-decoration: underline;
+        }
+
+        /* Typing Indicator Styles */
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 12px 15px;
+        }
+        .typing-indicator span {
+            width: 8px;
+            height: 8px;
+            background-color: #667781;
+            border-radius: 50%;
+            display: inline-block;
+            animation: bounce 1.3s infinite ease-in-out;
+        }
+        .typing-indicator span:nth-child(2) {
+            animation-delay: 0.15s;
+        }
+        .typing-indicator span:nth-child(3) {
+            animation-delay: 0.3s;
+        }
+        @keyframes bounce {
+            0%, 60%, 100% {
+                transform: translateY(0);
+            }
+            30% {
+                transform: translateY(-6px);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <!-- 1. CHANGE THIS PATH TO YOUR LOCAL IMAGE (e.g., profile.png, avatar.jpg) -->
+            <img src="ProfilePicture.jpg" alt="avatar" class="avatar" id="avatar-img" onerror="this.src='https://i.imgur.com/8l6f4a2.png';">
+            <div class="chat-header-info">
+                <h3 id="portfolio-name-header">Utkarsh Chidar</h3>
+                <span id="status-text">online</span>
+            </div>
+        </div>
+        <div class="chat-box" id="chat-box">
+            <!-- Chat messages will appear here -->
+        </div>
+        <div class="chat-input">
+            <input type="text" id="user-input" placeholder="Type a message">
+            <button id="send-btn">➤</button>
+        </div>
+    </div>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const chatBox = document.getElementById('chat-box');
+            const userInput = document.getElementById('user-input');
+            const sendBtn = document.getElementById('send-btn');
+            const statusText = document.getElementById('status-text');
+
+            // Initialize audio object
+            const notificationSound = new Audio("ding-sound-effect_2.mp3");
+            
+            let isAudioUnlocked = false;
+
+            function unlockAudio() {
+                if (!isAudioUnlocked) {
+                    notificationSound.play()
+                        .then(() => {
+                            notificationSound.pause();
+                            notificationSound.currentTime = 0;
+                            isAudioUnlocked = true;
+                            console.log("Audio successfully unlocked.");
+                        })
+                        .catch(err => {
+                            console.log("Audio unlock failed: ", err);
+                        });
+                }
+            }
+
+            // --- PORTFOLIO DATA ---
+            const portfolioData = {
+                name: "Utkarsh Chidar",
+                introduction: "Hi! I am a DevOps Engineer passionate about building and scaling applications.",
+                skills: "My skills include:<ul><li>CI/CD (Jenkins, GitLab CI)</li><li>Cloud (AWS, Azure)</li><li>Containers (Docker, Kubernetes)</li><li>IaC (Terraform, Ansible)</li></ul>",
+                experience: "I have 2 years of experience as a DevOps Engineer at Accenture.",
+                projects: "One of my favorite projects is a 'Personalized Fitness AI' prompt. Ask <b>'fitness project'</b> for more details!",
+                'fitness project': "It's a prompt-engineered solution for generating custom workout and diet plans based on user goals.",
+                contact: 'You can reach me via <a href="mailto:utkarsh.chidar@accenture.com">Email</a>.',
+                default: "Sorry, I don't recognize that command. Type <b>'help'</b> to see what I can do."
+            };
+
+            const helpMessage = `Send a keyword:<ul><li><b>skills</b></li><li><b>experience</b></li><li><b>projects</b></li><li><b>contact</b></li><li><b>clear</b></li></ul>`;
+
+            function getCurrentTime() {
+                const now = new Date();
+                let hours = now.getHours();
+                let minutes = now.getMinutes();
+                const ampm = hours >= 12 ? 'PM' : 'AM';
+                hours = hours % 12;
+                hours = hours ? hours : 12; 
+                minutes = minutes < 10 ? '0' + minutes : minutes;
+                return hours + ':' + minutes + ' ' + ampm;
+            }
+
+            function playNotificationSound() {
+                if (notificationSound) {
+                    notificationSound.currentTime = 0;
+                    notificationSound.play().catch(e => {
+                        console.warn("Audio playback blocked or failed:", e.message);
+                    });
+                }
+            }
+
+            function addMessage(message, sender) {
+                const messageElement = document.createElement('div');
+                messageElement.classList.add('message', sender === 'bot' ? 'bot-message' : 'user-message');
+                
+                messageElement.innerHTML = `
+                    <span class="msg-text">${message}</span>
+                    <span class="timestamp">${getCurrentTime()}</span>
+                `;
+                
+                chatBox.appendChild(messageElement);
+                chatBox.scrollTop = chatBox.scrollHeight;
+                
+                if (sender === 'bot') {
+                    playNotificationSound();
+                }
+            }
+
+            // Function to display the animated typing indicator
+            function showTypingIndicator() {
+                // Change status header to green-tinted typing status
+                statusText.textContent = "typing...";
+                statusText.classList.add("typing-status");
+
+                const indicatorElement = document.createElement('div');
+                indicatorElement.id = 'typing-indicator-bubble';
+                indicatorElement.classList.add('message', 'bot-message');
+                indicatorElement.innerHTML = `
+                    <div class="typing-indicator">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                `;
+                chatBox.appendChild(indicatorElement);
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }
+
+            // Function to remove typing indicator and restore status
+            function hideTypingIndicator() {
+                statusText.textContent = "online";
+                statusText.classList.remove("typing-status");
+
+                const indicator = document.getElementById('typing-indicator-bubble');
+                if (indicator) {
+                    indicator.remove();
+                }
+            }
+
+            function handleUserInput() {
+                unlockAudio();
+
+                const userMessage = userInput.value.trim();
+                if (userMessage === '') return;
+
+                addMessage(userMessage, 'user');
+                const command = userMessage.toLowerCase();
+                userInput.value = '';
+
+                // Trigger typing animation before sending the real reply
+                showTypingIndicator();
+
+                setTimeout(() => {
+                    hideTypingIndicator();
+
+                    if (command === 'clear') {
+                        chatBox.innerHTML = '';
+                        addMessage("Hi! I'm " + portfolioData.name + ".<br>" + portfolioData.introduction, 'bot');
+                        addMessage(helpMessage, 'bot');
+                    } else {
+                        let botResponse = portfolioData[command] || portfolioData.default;
+                        if (command === 'help') {
+                            botResponse = helpMessage;
+                        }
+                        addMessage(botResponse, 'bot');
+                    }
+                }, 1500); // 1.5 seconds typing simulation delay
+            }
+
+            sendBtn.addEventListener('click', handleUserInput);
+            userInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    handleUserInput();
+                }
+            });
+
+            // Initial welcome messages
+            addMessage("Hi! I'm " + portfolioData.name + ".<br>" + portfolioData.introduction, 'bot');
+            addMessage(helpMessage, 'bot');
+        });
+    </script>
+</body>
+</html>
