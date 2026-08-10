@@ -13,7 +13,41 @@
             align-items: center;
             height: 100vh;
             margin: 0;
+            overflow: hidden;
         }
+        
+        /* Start Overlay Styles */
+        #start-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.85);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            color: white;
+            cursor: pointer;
+        }
+        #start-btn {
+            background-color: #00a884;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 18px;
+            border-radius: 24px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            transition: background-color 0.3s;
+        }
+        #start-btn:hover {
+            background-color: #008f6f;
+        }
+
         .chat-container {
             width: 100%;
             max-width: 400px;
@@ -87,6 +121,11 @@
             box-shadow: 0 1px 1px rgba(0,0,0,0.1);
             display: flex;
             flex-direction: column;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
         }
         .bot-message {
             background-color: #ffffff;
@@ -175,20 +214,21 @@
             animation-delay: 0.3s;
         }
         @keyframes bounce {
-            0%, 60%, 100% {
-                transform: translateY(0);
-            }
-            30% {
-                transform: translateY(-6px);
-            }
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-6px); }
         }
     </style>
 </head>
 <body>
+    <!-- Start Overlay -->
+    <div id="start-overlay">
+        <button id="start-btn">Enter Chat</button>
+        <p style="margin-top: 15px; font-size: 14px;">Click to enable audio</p>
+    </div>
+
     <div class="chat-container">
         <div class="chat-header">
-            <!-- 1. CHANGE THIS PATH TO YOUR LOCAL IMAGE (e.g., profile.png, avatar.jpg) -->
-            <img src="ProfilePicture.jpg" alt="avatar" class="avatar" id="avatar-img" onerror="this.src='https://i.imgur.com/8l6f4a2.png';">
+            <img src="Images/ProfilePicture.jpg" alt="avatar" class="avatar" id="avatar-img" onerror="this.src='https://i.imgur.com/8l6f4a2.png';">
             <div class="chat-header-info">
                 <h3 id="portfolio-name-header">Utkarsh Chidar</h3>
                 <span id="status-text">online</span>
@@ -198,50 +238,64 @@
             <!-- Chat messages will appear here -->
         </div>
         <div class="chat-input">
-            <input type="text" id="user-input" placeholder="Type a message">
-            <button id="send-btn">➤</button>
+            <input type="text" id="user-input" placeholder="Type a message" disabled>
+            <button id="send-btn" disabled>➤</button>
         </div>
     </div>
+    
     <script>
         document.addEventListener("DOMContentLoaded", function() {
             const chatBox = document.getElementById('chat-box');
             const userInput = document.getElementById('user-input');
             const sendBtn = document.getElementById('send-btn');
             const statusText = document.getElementById('status-text');
+            const startOverlay = document.getElementById('start-overlay');
+            const startBtn = document.getElementById('start-btn');
 
-            // Initialize audio object
-            const notificationSound = new Audio("ding-sound-effect_2.mp3");
-            
-            let isAudioUnlocked = false;
+            // --- 1. AUDIO CONFIGURATION FOR ALL OPTIONS ---
+            const sounds = {
+                welcome: new Audio("Sounds/among-us-role-reveal-sound.mp3"),     // Initial site-load alert
+                skills: new Audio("Sounds/muhehehe.mp3"),       // Sound when 'skills' matches
+                experience: new Audio("Sounds/matlab-wo-alag-hi-level-ka-banda-tha.mp3"),      // Sound when 'experience' matches
+                projects: new Audio("Sounds/abhi-maza-ayagga.mp3"),   // Sound when 'projects' matches
+                contact: new Audio("Sounds/romanceeeeeeeeeeeeee.mp3"),     // Sound when 'contact' matches
+                clear: new Audio("Sounds/what-a-good-boy.mp3"),         // Sound when 'clear' matches
+                info: new Audio("Sounds/anime-wow-sound-effect.mp3"),           // Sound when 'info' or 'help' matches                
+                wrong: new Audio("Sounds/original-fah.mp3"),   // Sound when an unrecognized key is typed
+                default: new Audio("Sounds/ding-sound-effect_2.mp3") // Fallback notification beep
+            };
 
-            function unlockAudio() {
-                if (!isAudioUnlocked) {
-                    notificationSound.play()
-                        .then(() => {
-                            notificationSound.pause();
-                            notificationSound.currentTime = 0;
-                            isAudioUnlocked = true;
-                            console.log("Audio successfully unlocked.");
-                        })
-                        .catch(err => {
-                            console.log("Audio unlock failed: ", err);
-                        });
-                }
-            }
+            // Unlock all sound objects simultaneously upon hitting 'Enter Chat'
+            startBtn.addEventListener('click', function() {
+                Object.values(sounds).forEach(audio => {
+                    audio.play().then(() => {
+                        audio.pause();
+                        audio.currentTime = 0;
+                    }).catch(e => console.warn("Audio pre-unlock was bypassed:", e));
+                });
 
-            // --- PORTFOLIO DATA ---
+                startOverlay.style.display = 'none';
+                userInput.disabled = false;
+                sendBtn.disabled = false;
+
+                // Fire ONLY one initial welcome message on load
+                setTimeout(() => {
+                    addMessage("Hi! I'm Utkarsh Chidar.<br>I am a DevOps Engineer passionate about building and scaling applications.<br>Type <b>info</b> for more details.", 'bot', 'welcome');
+                }, 500);
+            });
+
+            // --- PORTFOLIO CONTENT ---
             const portfolioData = {
                 name: "Utkarsh Chidar",
-                introduction: "Hi! I am a DevOps Engineer passionate about building and scaling applications.",
                 skills: "My skills include:<ul><li>CI/CD (Jenkins, GitLab CI)</li><li>Cloud (AWS, Azure)</li><li>Containers (Docker, Kubernetes)</li><li>IaC (Terraform, Ansible)</li></ul>",
                 experience: "I have 2 years of experience as a DevOps Engineer at Accenture.",
                 projects: "One of my favorite projects is a 'Personalized Fitness AI' prompt. Ask <b>'fitness project'</b> for more details!",
                 'fitness project': "It's a prompt-engineered solution for generating custom workout and diet plans based on user goals.",
                 contact: 'You can reach me via <a href="mailto:utkarsh.chidar@accenture.com">Email</a>.',
-                default: "Sorry, I don't recognize that command. Type <b>'help'</b> to see what I can do."
+                default: "Sorry, I don't recognize that command. Type <b>'info'</b> to see what I can do."
             };
 
-            const helpMessage = `Send a keyword:<ul><li><b>skills</b></li><li><b>experience</b></li><li><b>projects</b></li><li><b>contact</b></li><li><b>clear</b></li></ul>`;
+            const menuMessage = `Send a keyword:<ul><li><b>skills</b></li><li><b>experience</b></li><li><b>projects</b></li><li><b>contact</b></li><li><b>clear</b></li></ul>`;
 
             function getCurrentTime() {
                 const now = new Date();
@@ -254,16 +308,15 @@
                 return hours + ':' + minutes + ' ' + ampm;
             }
 
-            function playNotificationSound() {
-                if (notificationSound) {
-                    notificationSound.currentTime = 0;
-                    notificationSound.play().catch(e => {
-                        console.warn("Audio playback blocked or failed:", e.message);
-                    });
+            function playSound(soundKey) {
+                const audio = sounds[soundKey] || sounds['default'];
+                if (audio) {
+                    audio.currentTime = 0;
+                    audio.play().catch(e => console.warn("Playback restrictions met:", e.message));
                 }
             }
 
-            function addMessage(message, sender) {
+            function addMessage(message, sender, soundKey = 'default') {
                 const messageElement = document.createElement('div');
                 messageElement.classList.add('message', sender === 'bot' ? 'bot-message' : 'user-message');
                 
@@ -276,13 +329,11 @@
                 chatBox.scrollTop = chatBox.scrollHeight;
                 
                 if (sender === 'bot') {
-                    playNotificationSound();
+                    playSound(soundKey);
                 }
             }
 
-            // Function to display the animated typing indicator
             function showTypingIndicator() {
-                // Change status header to green-tinted typing status
                 statusText.textContent = "typing...";
                 statusText.classList.add("typing-status");
 
@@ -300,7 +351,6 @@
                 chatBox.scrollTop = chatBox.scrollHeight;
             }
 
-            // Function to remove typing indicator and restore status
             function hideTypingIndicator() {
                 statusText.textContent = "online";
                 statusText.classList.remove("typing-status");
@@ -312,8 +362,6 @@
             }
 
             function handleUserInput() {
-                unlockAudio();
-
                 const userMessage = userInput.value.trim();
                 if (userMessage === '') return;
 
@@ -321,24 +369,32 @@
                 const command = userMessage.toLowerCase();
                 userInput.value = '';
 
-                // Trigger typing animation before sending the real reply
                 showTypingIndicator();
+
+                // Select corresponding sound based on command matching
+                let soundToPlay = 'default';
+                if (['skills', 'experience', 'projects', 'contact', 'clear', 'info'].includes(command)) {
+                    soundToPlay = command;
+                } else if (command === 'help') {
+                    soundToPlay = 'info';
+                } else if (command !== 'fitness project') {
+                    // If the command is not recognized (and isn't the specific nested project key), trigger the wrong sound
+                    soundToPlay = 'wrong';
+                }
 
                 setTimeout(() => {
                     hideTypingIndicator();
 
                     if (command === 'clear') {
                         chatBox.innerHTML = '';
-                        addMessage("Hi! I'm " + portfolioData.name + ".<br>" + portfolioData.introduction, 'bot');
-                        addMessage(helpMessage, 'bot');
+                        addMessage("Hi! I'm Utkarsh Chidar.<br>I am a DevOps Engineer passionate about building and scaling applications.<br>Type <b>info</b> for more details.", 'bot', 'clear');
+                    } else if (command === 'info' || command === 'help') {
+                        addMessage(menuMessage, 'bot', soundToPlay);
                     } else {
                         let botResponse = portfolioData[command] || portfolioData.default;
-                        if (command === 'help') {
-                            botResponse = helpMessage;
-                        }
-                        addMessage(botResponse, 'bot');
+                        addMessage(botResponse, 'bot', soundToPlay);
                     }
-                }, 1500); // 1.5 seconds typing simulation delay
+                }, 1500);
             }
 
             sendBtn.addEventListener('click', handleUserInput);
@@ -347,10 +403,6 @@
                     handleUserInput();
                 }
             });
-
-            // Initial welcome messages
-            addMessage("Hi! I'm " + portfolioData.name + ".<br>" + portfolioData.introduction, 'bot');
-            addMessage(helpMessage, 'bot');
         });
     </script>
 </body>
