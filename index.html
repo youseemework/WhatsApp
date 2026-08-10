@@ -252,17 +252,20 @@
             const startOverlay = document.getElementById('start-overlay');
             const startBtn = document.getElementById('start-btn');
 
+            // Global variable to keep track of the currently playing audio track
+            let currentlyPlaying = null;
+
             // --- 1. AUDIO CONFIGURATION FOR ALL OPTIONS ---
             const sounds = {
                 welcome: new Audio("Sounds/among-us-role-reveal-sound.mp3"),     // Initial site-load alert
-                skills: new Audio("Sounds/muhehehe.mp3"),       // Sound when 'skills' matches
-                experience: new Audio("Sounds/matlab-wo-alag-hi-level-ka-banda-tha.mp3"),      // Sound when 'experience' matches
-                projects: new Audio("Sounds/abhi-maza-ayagga.mp3"),   // Sound when 'projects' matches
-                contact: new Audio("Sounds/romanceeeeeeeeeeeeee.mp3"),     // Sound when 'contact' matches
-                clear: new Audio("Sounds/what-a-good-boy.mp3"),         // Sound when 'clear' matches
+                skills: new Audio("Sounds/muhehehe.mp3"),                       // Sound when 'skills' matches
+                experience: new Audio("Sounds/matlab-wo-alag-hi-level-ka-banda-tha.mp3"), // Sound when 'experience' matches
+                projects: new Audio("Sounds/abhi-maza-ayagga.mp3"),               // Sound when 'projects' matches
+                contact: new Audio("Sounds/romanceeeeeeeeeeeeee.mp3"),           // Sound when 'contact' matches
+                clear: new Audio("Sounds/what-a-good-boy.mp3"),                 // Sound when 'clear' matches
                 info: new Audio("Sounds/anime-wow-sound-effect.mp3"),           // Sound when 'info' or 'help' matches                
-                wrong: new Audio("Sounds/original-fah.mp3"),   // Sound when an unrecognized key is typed
-                default: new Audio("Sounds/ding-sound-effect_2.mp3") // Fallback notification beep
+                wrong: new Audio("Sounds/original-fah.mp3"),                    // Sound when an unrecognized key is typed
+                default: new Audio("Sounds/ding-sound-effect_2.mp3")            // Fallback notification beep
             };
 
             // Unlock all sound objects simultaneously upon hitting 'Enter Chat'
@@ -309,8 +312,15 @@
             }
 
             function playSound(soundKey) {
+                // If there is an active running track, immediately stop it and rewind
+                if (currentlyPlaying) {
+                    currentlyPlaying.pause();
+                    currentlyPlaying.currentTime = 0;
+                }
+
                 const audio = sounds[soundKey] || sounds['default'];
                 if (audio) {
+                    currentlyPlaying = audio; // Keep track of the active audio
                     audio.currentTime = 0;
                     audio.play().catch(e => console.warn("Playback restrictions met:", e.message));
                 }
